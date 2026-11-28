@@ -170,6 +170,7 @@ saveEl.addEventListener('click', async () => {
       type: 'setMappings',
       mappings,
     });
+    if (!response?.ok) throw new Error(response?.error || 'Failed to save mappings.');
     render(response.config);
     setMessage('Saved. Reload the page to pick up the new mappings.', 'ok');
   } catch (error) {
@@ -184,7 +185,13 @@ toggleEl.addEventListener('click', async () => {
     type: 'setEnabled',
     enabled: !config.enabled,
   });
-  render(response.config);
+  if (!response?.ok) {
+    setMessage(response?.error || 'Failed to toggle.', 'error');
+    return;
+  }
+  // Update only the status so unsaved mapping edits aren't discarded.
+  statusEl.textContent = response.config.enabled ? 'Enabled' : 'Disabled';
+  toggleEl.textContent = response.config.enabled ? 'Turn off' : 'Turn on';
   setMessage('');
 });
 

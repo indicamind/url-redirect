@@ -106,7 +106,7 @@ function buildRules(mappings) {
         priority = Math.min(source.replace(/\*/g, '').length, 999);
       } else {
         regexFilter = `^${escapeRegex(source)}${TAIL}$`;
-        substitution = `${target}\\1`;
+        substitution = `${target.replace(/\\/g, '\\\\')}\\1`;
         // Direct matches outrank every wildcard rule; longer prefix wins.
         priority = 1000 + source.length;
       }
@@ -224,21 +224,23 @@ chrome.runtime.onStartup.addListener(() => {
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === 'getConfig') {
-    getConfig().then((config) => sendResponse(config));
+    getConfig()
+      .then((config) => sendResponse(config))
+      .catch((error) => sendResponse({ ok: false, error: String(error) }));
     return true;
   }
 
   if (message?.type === 'setEnabled') {
     saveConfig({ enabled: Boolean(message.enabled) }).then((config) => {
       sendResponse({ ok: true, config });
-    });
+    }).catch((error) => sendResponse({ ok: false, error: String(error) }));
     return true;
   }
 
   if (message?.type === 'setMappings') {
     saveConfig({ mappings: message.mappings }).then((config) => {
       sendResponse({ ok: true, config });
-    });
+    }).catch((error) => sendResponse({ ok: false, error: String(error) }));
     return true;
   }
 
@@ -248,7 +250,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       mappings: [{ sourceUrl: message.sourceUrl, targetUrl: message.targetUrl }],
     }).then((config) => {
       sendResponse({ ok: true, config });
-    });
+    }).catch((error) => sendResponse({ ok: false, error: String(error) }));
     return true;
   }
 
